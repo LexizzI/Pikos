@@ -307,6 +307,15 @@ def parse_currency(value: str) -> str:
     return currency
 
 
+def parse_language(value: str) -> str:
+    language = value.strip().lower()
+    if not re.fullmatch(r"[a-z][a-z0-9_-]{0,31}", language):
+        raise ValueError(
+            "language must contain only letters, numbers, underscores, or hyphens"
+        )
+    return language
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Pikos — show featured Steam deals.")
     parser.add_argument("--config", type=Path, default=default_config_path(), help="path to the config file")
@@ -348,7 +357,11 @@ def main(argv: list[str] | None = None) -> int:
             "country", args.country, settings, str, os.environ.get("PIKOS_COUNTRY")
         ).lower()
         language = resolve_value(
-            "language", args.language, settings, str, os.environ.get("PIKOS_LANGUAGE")
+            "language",
+            args.language,
+            settings,
+            parse_language,
+            os.environ.get("PIKOS_LANGUAGE"),
         )
         currency = resolve_value("currency", args.currency, settings, parse_currency)
         limit = resolve_value("limit", args.limit, settings, positive_int)
