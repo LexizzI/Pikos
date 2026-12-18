@@ -185,13 +185,16 @@ def parse_discount(value: str) -> int:
     return discount
 
 
-def parse_price(value: str) -> Decimal | None:
-    if not value.strip():
+def parse_price(value: str | Decimal) -> Decimal | None:
+    if isinstance(value, Decimal):
+        price = value
+    elif not value.strip():
         return None
-    try:
-        price = Decimal(value)
-    except InvalidOperation as error:
-        raise ValueError("must be a valid amount") from error
+    else:
+        try:
+            price = Decimal(value)
+        except InvalidOperation as error:
+            raise ValueError("must be a valid amount") from error
     if not price.is_finite() or price <= 0:
         raise ValueError("must be greater than zero")
     return price
